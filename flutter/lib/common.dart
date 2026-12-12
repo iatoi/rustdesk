@@ -2184,6 +2184,30 @@ Future<bool> restoreWindowPosition(WindowType type,
 
 var webInitialLink = "";
 
+// Iatoi rc 2026-12-12: links such as iatoi-rc://connection/new/<id>?password=<pw>
+// carry the password; never print it. Masks `password=<value>` in a link and
+// the value after `--password` in an argument list.
+final _kLogPasswordParam = RegExp(r'(password=)[^&#\s]*', caseSensitive: false);
+
+String redactUriForLog(Object? value) {
+  if (value == null) return 'null';
+  return value
+      .toString()
+      .replaceAllMapped(_kLogPasswordParam, (m) => '${m.group(1)}***');
+}
+
+String redactArgsForLog(List<String> args) {
+  final out = <String>[];
+  for (var i = 0; i < args.length; i++) {
+    out.add(redactUriForLog(args[i]));
+    if (args[i] == '--password' && i + 1 < args.length) {
+      out.add('***');
+      i++;
+    }
+  }
+  return out.toString();
+}
+
 /// Initialize uni links for macos/windows
 ///
 /// [Availability]
@@ -2196,7 +2220,8 @@ Future<bool> initUniLinks() async {
   // check cold boot
   try {
     final initialLink = await getInitialLink();
-    print("initialLink: $initialLink");
+    // Iatoi rc 2026-12-12: password masked before printing.
+    print("initialLink: ${redactUriForLog(initialLink)}");
     if (initialLink == null || initialLink.isEmpty) {
       return false;
     }
@@ -2223,7 +2248,9 @@ StreamSubscription? listenUniLinks({handleByFlutter = true}) {
   }
 
   final sub = uriLinkStream.listen((Uri? uri) {
-    debugPrint("A uri was received: $uri. handleByFlutter $handleByFlutter");
+    // Iatoi rc 2026-12-12: password masked before printing.
+    debugPrint(
+        "A uri was received: ${redactUriForLog(uri)}. handleByFlutter $handleByFlutter");
     if (uri != null) {
       if (handleByFlutter) {
         handleUriLink(uri: uri);

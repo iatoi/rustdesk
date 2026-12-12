@@ -2709,6 +2709,28 @@ pub fn read_custom_client(config: &str) {
     }
 }
 
+// Iatoi rc 2026-12-12: a link like iatoi-rc://connection/new/<id>?password=<pw>
+// carries the password; mask the value of every `password=` (any case) before
+// the link is written to a log. The value ends at '&', '#' or whitespace.
+pub fn redact_uri_for_log(url: &str) -> String {
+    const KEY: &str = "password=";
+    let lower = url.to_ascii_lowercase();
+    let mut out = String::with_capacity(url.len());
+    let mut i = 0;
+    while let Some(pos) = lower[i..].find(KEY) {
+        let start = i + pos + KEY.len();
+        out.push_str(&url[i..start]);
+        out.push_str("***");
+        let rest = &url[start..];
+        let end = rest
+            .find(|c: char| c == '&' || c == '#' || c.is_whitespace())
+            .unwrap_or(rest.len());
+        i = start + end;
+    }
+    out.push_str(&url[i..]);
+    out
+}
+
 #[inline]
 pub fn is_empty_uni_link(arg: &str) -> bool {
     let prefix = crate::get_uri_prefix();
@@ -3133,6 +3155,23 @@ mod tests {
         self,
         time::{interval, interval_at, sleep, Duration, Instant, Interval},
     };
+
+    // Iatoi rc 2026-12-12
+    #[test]
+    fn redact_uri_for_log_masks_password_values() {
+        assert_eq!(
+            redact_uri_for_log("iatoi-rc://connection/new/123?password=s3cr&relay=1"),
+            "iatoi-rc://connection/new/123?password=***&relay=1"
+        );
+        assert_eq!(
+            redact_uri_for_log("iatoi-rc://123?PASSWORD=a#x password=b"),
+            "iatoi-rc://123?PASSWORD=***#x password=***"
+        );
+        assert_eq!(
+            redact_uri_for_log("iatoi-rc://connection/new/123"),
+            "iatoi-rc://connection/new/123"
+        );
+    }
 
     #[test]
     fn relay_uuid_rejects_control_bytes_but_not_other_id_formats() {

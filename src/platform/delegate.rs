@@ -195,7 +195,8 @@ extern "C" fn handle_open_urls(_self: &Object, _cmd: Sel, _: id, urls: id) -> ()
             let theurl = CStr::from_ptr(urls.objectAtIndex(i).absoluteString().UTF8String())
                 .to_string_lossy()
                 .into_owned();
-            log::debug!("URL received: {}", theurl);
+            // Iatoi rc 2026-12-12: release builds log at debug level; mask password.
+            log::debug!("URL received: {}", crate::common::redact_uri_for_log(&theurl));
             std::thread::spawn(move || crate::handle_url_scheme(theurl));
         }
     }

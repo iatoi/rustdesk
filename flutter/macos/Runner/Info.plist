@@ -26,10 +26,11 @@
 			<key>CFBundleURLIconFile</key>
 			<string></string>
 			<key>CFBundleURLName</key>
-			<string>com.carriez.rustdesk</string>
+			<!-- Iatoi rc 2026-12-12: own scheme iatoi-rc (no rustdesk), so links never open upstream RustDesk.app -->
+			<string>vn.iatoi.rc</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>rustdesk</string>
+				<string>iatoi-rc</string>
 			</array>
 		</dict>
 	</array>

@@ -39,7 +39,9 @@ Future<void> main(List<String> args) async {
   earlyAssert();
   WidgetsFlutterBinding.ensureInitialized();
 
-  debugPrint("launch args: $args");
+  // Iatoi rc 2026-12-12: args may hold a link with password=... or
+  // `--password <pw>`; mask before printing.
+  debugPrint("launch args: ${redactArgsForLog(args)}");
   kBootArgs = List.from(args);
 
   if (!isDesktop) {

@@ -8,7 +8,8 @@
 PRODUCT_NAME = RustDesk
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.carriez.flutterHbb
+// Iatoi rc 2026-12-12: own bundle id (the target build settings in project.pbxproj take precedence)
+PRODUCT_BUNDLE_IDENTIFIER = vn.iatoi.rc
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.
